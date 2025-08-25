@@ -1,0 +1,88 @@
+CREATE DATABASE InventoryDB;
+GO
+
+USE InventoryDB;
+GO
+
+CREATE TABLE Users(
+	Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+	EmailAddress NVARCHAR(50) NOT NULL UNIQUE,
+	PasswordHash NVARCHAR(MAX) NOT NULL,
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+)
+
+CREATE TABLE UserDetails(
+	Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+	FirstName NVARCHAR(50) NOT NULL,
+    MiddleName NVARCHAR(50) NULL,
+    LastName NVARCHAR(50) NOT NULL,
+    BirthDate DATE NOT NULL,
+    StreetAddress NVARCHAR(100) NOT NULL,
+    City NVARCHAR(50) NOT NULL,
+    StateProvince NVARCHAR(50) NOT NULL,
+    PostalCode NVARCHAR(20) NOT NULL,
+    Country NVARCHAR(50) NOT NULL,
+    ContactNumber NVARCHAR(20) NOT NULL,
+	UserId INT UNIQUE NOT NULL,
+	FOREIGN KEY (UserId) REFERENCES Users(Id),
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+)
+
+CREATE TABLE ProductCategories (
+    Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+    ProductCategoryName NVARCHAR(100) NOT NULL,
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+);
+GO
+
+CREATE TABLE Products (
+    Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+    ProductName NVARCHAR(100) NOT NULL,
+    ProductPrice DECIMAL(18,2) NOT NULL CHECK (ProductPrice > 0),
+    Stock INT NOT NULL,
+    ProductCategoryId INT NOT NULL,
+    FOREIGN KEY (ProductCategoryId) REFERENCES ProductCategories(Id),
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+);
+GO
+
+CREATE TABLE Orders (
+    Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+    OrderDate DATETIME NOT NULL,
+    OrderTotal DECIMAL(18,2) NOT NULL,
+    Status NVARCHAR(50) NOT NULL,
+    CustomerId INT NOT NULL,
+    FOREIGN KEY (CustomerId) REFERENCES Customers(Id),
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+);
+GO
+
+CREATE TABLE OrderItems (
+    Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+    OrderId INT NOT NULL,
+    ProductId INT NOT NULL,
+    ProductQuantity INT NOT NULL,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    FOREIGN KEY (OrderId) REFERENCES Orders(Id),
+    FOREIGN KEY (ProductId) REFERENCES Products(Id),
+	CreatedDate DATETIME DEFAULT GETDATE(),
+	ModifiedDate DATETIME
+);
+GO
+
+CREATE TABLE AuditLogs (
+    Id INT IDENTITY(1,1) PRIMARY KEY CLUSTERED,
+    TableName NVARCHAR(100) NOT NULL,
+    Action NVARCHAR(50) NOT NULL,
+    UserId INT NOT NULL,
+	OldValues NVARCHAR(MAX) NULL,
+	NewValues NVARCHAR(MAX) NULL,
+    ActionDate DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+	
